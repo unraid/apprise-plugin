@@ -85,7 +85,13 @@
 - License the plugin source under the BSD 2-Clause License.
 </CHANGES>
 
-<!-- Prepare the persistent plugin cache on the flash device. -->
+<!--
+  Prepare the persistent plugin cache on the flash device. Every downloaded file
+  goes to this cache, never straight to the RAM filesystem: at boot the plugin
+  manager reuses a cached file whose MD5 matches and downloads only what is
+  missing or stale, so a boot without internet access still installs the plugin
+  instead of moving it to plugins-error.
+-->
 <FILE Run="/bin/bash" Method="install">
 <INLINE>
 mkdir -p /boot/config/plugins/&name;
@@ -106,44 +112,50 @@ mkdir -p /usr/local/emhttp/plugins/&name;/scripts;
 <MD5>&iconMD5;</MD5>
 </FILE>
 
-<!-- Add the Apprise Notification Agent definition to Dynamix. -->
-<FILE Name="/usr/local/emhttp/plugins/dynamix/agents/Apprise.xml">
+<!-- Download the Apprise Notification Agent definition. -->
+<FILE Name="/boot/config/plugins/&name;/Apprise.xml">
 <URL>"&agentURL;"</URL>
 <MD5>&agentMD5;</MD5>
 </FILE>
 
-<!-- Add the plugin markdown description shown by the Unraid plugin manager. -->
-<FILE Name="/usr/local/emhttp/plugins/&name;/README.md">
+<!-- Download the plugin markdown description shown by the Unraid plugin manager. -->
+<FILE Name="/boot/config/plugins/&name;/README.md">
 <URL>"&readmeURL;"</URL>
 <MD5>&readmeMD5;</MD5>
 </FILE>
 
-<!-- Add the host-side container notification relay. -->
-<FILE Name="/usr/local/emhttp/plugins/&name;/scripts/apprise-relayd.php">
+<!-- Download the host-side container notification relay. -->
+<FILE Name="/boot/config/plugins/&name;/apprise-relayd.php">
 <URL>"&relaydURL;"</URL>
 <MD5>&relaydMD5;</MD5>
 </FILE>
 
-<FILE Name="/usr/local/emhttp/plugins/&name;/scripts/rc.apprise-relayd.sh">
+<FILE Name="/boot/config/plugins/&name;/rc.apprise-relayd.sh">
 <URL>"&relayControlURL;"</URL>
 <MD5>&relayControlMD5;</MD5>
 </FILE>
 
-<!-- Add upstream license and third-party notices for distributed assets and binaries. -->
-<FILE Name="/usr/local/emhttp/plugins/&name;/LICENSE.apprise-go">
+<!-- Download upstream license and third-party notices for distributed assets and binaries. -->
+<FILE Name="/boot/config/plugins/&name;/LICENSE.apprise-go">
 <URL>"&appriseLicenseURL;"</URL>
 <MD5>&appriseLicenseMD5;</MD5>
 </FILE>
 
-<FILE Name="/usr/local/emhttp/plugins/&name;/NOTICE.apprise-go.md">
+<FILE Name="/boot/config/plugins/&name;/NOTICE.apprise-go.md">
 <URL>"&appriseNoticeURL;"</URL>
 <MD5>&appriseNoticeMD5;</MD5>
 </FILE>
 
-<!-- Install the binary into the runtime filesystem. -->
+<!-- Install the cached files into the runtime filesystem. -->
 <FILE Run="/bin/bash" Method="install">
 <INLINE>
 install -m 0755 /boot/config/plugins/&name;/apprise-go-linux-amd64-&appriseVersion; /usr/bin/apprise
+install -m 0644 /boot/config/plugins/&name;/Apprise.xml /usr/local/emhttp/plugins/dynamix/agents/Apprise.xml
+install -m 0644 /boot/config/plugins/&name;/README.md /usr/local/emhttp/plugins/&name;/README.md
+install -m 0644 /boot/config/plugins/&name;/apprise-relayd.php /usr/local/emhttp/plugins/&name;/scripts/apprise-relayd.php
+install -m 0755 /boot/config/plugins/&name;/rc.apprise-relayd.sh /usr/local/emhttp/plugins/&name;/scripts/rc.apprise-relayd.sh
+install -m 0644 /boot/config/plugins/&name;/LICENSE.apprise-go /usr/local/emhttp/plugins/&name;/LICENSE.apprise-go
+install -m 0644 /boot/config/plugins/&name;/NOTICE.apprise-go.md /usr/local/emhttp/plugins/&name;/NOTICE.apprise-go.md
 # Dynamix derives the agent icon name from the agent XML Name: spaces become
 # underscores, underscores are stripped, and the result is lowercased.
 # "Apprise Notification Agent" therefore resolves to apprisenotificationagent.png.
@@ -197,8 +209,6 @@ if [ -f "$notify_dir/agents/Apprise_Notification_Agent.sh" ] || [ -f "$notify_di
   done
 fi
 
-chmod 0644 /usr/local/emhttp/plugins/&name;/scripts/apprise-relayd.php
-chmod 0755 /usr/local/emhttp/plugins/&name;/scripts/rc.apprise-relayd.sh
 ln -sf /usr/local/emhttp/plugins/&name;/scripts/rc.apprise-relayd.sh /etc/rc.d/rc.apprise-relayd
 /etc/rc.d/rc.apprise-relayd restart 2>/dev/null || true
 find /boot/config/plugins/&name; -type f -name 'apprise-go-linux-amd64-*' ! -name 'apprise-go-linux-amd64-&appriseVersion;' -delete 2>/dev/null

@@ -11,6 +11,7 @@ from lint_plugin_metadata import (  # noqa: E402
     agent_icon_basename,
     agent_script_basename,
     lint_agent_assets,
+    lint_downloads_cached,
 )
 
 
@@ -31,6 +32,30 @@ install -m 0644 /boot/config/plugins/apprise/apprise.png /usr/local/emhttp/plugi
 rm -f /boot/config/plugins/dynamix/notifications/agents/Apprise_Notification_Agent.sh
 rm -f /boot/config/plugins/dynamix/notifications/agents-disabled/Apprise_Notification_Agent.sh
 </INLINE>
+</FILE>
+</PLUGIN>
+"""
+
+
+DOWNLOAD_PLG = """<PLUGIN name="apprise">
+<FILE Name="/boot/config/plugins/apprise/Apprise.xml">
+<URL>https://example.invalid/Apprise.xml</URL>
+</FILE>
+<FILE Run="/bin/bash" Method="install">
+<INLINE>
+install -m 0644 /boot/config/plugins/apprise/Apprise.xml /usr/local/emhttp/plugins/dynamix/agents/Apprise.xml
+</INLINE>
+</FILE>
+</PLUGIN>
+"""
+
+ENTITY_PLG = """<?xml version="1.0" standalone="yes"?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name "apprise">
+]>
+<PLUGIN name="&name;">
+<FILE Name="/boot/config/plugins/&name;/Apprise.xml">
+<URL>https://example.invalid/Apprise.xml</URL>
 </FILE>
 </PLUGIN>
 """
@@ -75,6 +100,45 @@ class LintAgentAssetsTest(unittest.TestCase):
         stale = PLG.replace("Apprise_Notification_Agent.sh", "Apprise.sh")
         with self.assertRaisesRegex(SystemExit, "requires the remove method to delete"):
             lint_agent_assets(self.write_plg(stale), self.agent, self.tree)
+
+
+class LintDownloadsCachedTest(unittest.TestCase):
+    plg = Path("plugins/apprise.plg")
+
+    def lint(self, text: str | bytes) -> None:
+        lint_downloads_cached(self.plg, ET.ElementTree(ET.fromstring(text)))
+
+    def test_accepts_downloads_into_flash_cache(self) -> None:
+        self.lint(DOWNLOAD_PLG)
+
+    def test_expands_plugin_name_entity(self) -> None:
+        self.lint(ENTITY_PLG.encode())
+
+    def test_rejects_entity_path_outside_cache(self) -> None:
+        ram = ENTITY_PLG.replace("/boot/config/plugins/&name;/", "/usr/local/emhttp/plugins/&name;/")
+        with self.assertRaisesRegex(SystemExit, "must be cached under /boot/config/plugins/apprise/"):
+            self.lint(ram.encode())
+
+    def test_rejects_parent_directory_escape(self) -> None:
+        escape = DOWNLOAD_PLG.replace(
+            "/boot/config/plugins/apprise/Apprise.xml",
+            "/boot/config/plugins/apprise/../../../usr/local/emhttp/plugins/dynamix/agents/Apprise.xml",
+        )
+        with self.assertRaisesRegex(SystemExit, "must be cached under"):
+            self.lint(escape)
+
+    def test_rejects_download_into_ram_filesystem(self) -> None:
+        ram = DOWNLOAD_PLG.replace(
+            '<FILE Name="/boot/config/plugins/apprise/Apprise.xml">',
+            '<FILE Name="/usr/local/emhttp/plugins/dynamix/agents/Apprise.xml">',
+        )
+        with self.assertRaisesRegex(SystemExit, "must be cached under /boot/config/plugins/apprise/"):
+            self.lint(ram)
+
+    def test_rejects_download_into_another_plugins_cache(self) -> None:
+        other = DOWNLOAD_PLG.replace("/boot/config/plugins/apprise/", "/boot/config/plugins/apprise-old/")
+        with self.assertRaisesRegex(SystemExit, "must be cached under"):
+            self.lint(other)
 
 
 if __name__ == "__main__":
