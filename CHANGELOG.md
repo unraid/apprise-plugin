@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/unraid/apprise-plugin/compare/v0.2.1...v0.2.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* update apprise-go to v0.4.2 ([#52](https://github.com/unraid/apprise-plugin/issues/52)) ([366e06f](https://github.com/unraid/apprise-plugin/commit/366e06f7d791e168ce10cfa36844fdd46f6f86b1))
+
 ## [0.2.1](https://github.com/unraid/apprise-plugin/compare/v0.2.0...v0.2.1) (2026-10-27)
 
 
