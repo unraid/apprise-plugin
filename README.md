@@ -21,8 +21,9 @@ apprise --help
 
 ## Notes
 
-- The plugin caches the release binary on the flash device under
-  `/boot/config/plugins/apprise` so it is restored across reboots.
+- The plugin caches the release binary and every other file it downloads on the
+  flash device under `/boot/config/plugins/apprise`, so they are restored across
+  reboots, including a boot without internet access.
 - The plugin adds an `Apprise Notification Agent` target under **Settings >
   Notifications > Notification Agents**.
 - Leave **Send To** set to `all` for normal Apprise URLs, including URLs with

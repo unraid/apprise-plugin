@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -103,6 +104,27 @@ def lint_local_md5(
             raise SystemExit(f"{plg}: {entity_name} mismatch: PLG has {expected}, actual is {actual}")
 
 
+def lint_downloads_cached(plg: Path, tree: ET.ElementTree) -> None:
+    """Require every downloaded file to land in the plugin's flash cache.
+
+    The plugin manager reuses a cached file whose hash matches, so a boot
+    without internet access can still install the plugin. A file downloaded
+    straight into the RAM filesystem has to be fetched again at every boot,
+    and one failed download moves the whole plugin to plugins-error.
+    """
+    root = tree.getroot()
+    cache_dir = f"/boot/config/plugins/{root.get('name')}/"
+    for file in root.iter("FILE"):
+        if file.find("URL") is None:
+            continue
+        name = file.get("Name") or ""
+        if not posixpath.normpath(name).startswith(cache_dir):
+            raise SystemExit(
+                f"{plg}: downloaded file {name} must be cached under {cache_dir} "
+                "and installed from there"
+            )
+
+
 def agent_name(agent: Path, tree: ET.ElementTree) -> str:
     name = (tree.getroot().findtext("Name") or "").strip()
     if not name:
@@ -196,6 +218,7 @@ def main() -> int:
     values = entities(plg)
     lint_plugin_root(plg, plg_tree)
     lint_local_md5(plg, values, agent, readme, relayd, relay_control)
+    lint_downloads_cached(plg, plg_tree)
     lint_agent_assets(plg, agent, agent_tree)
     lint_changelog_title(plg)
     lint_version_alignment(plg, values, version_file, manifest)
