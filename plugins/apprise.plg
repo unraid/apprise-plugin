@@ -6,12 +6,12 @@
 <!ENTITY version        "2027.01.02.1424.32-0.2.3">
 <!ENTITY pluginVersion  "0.2.3">
 <!ENTITY releaseTag     "v0.2.3">
-<!ENTITY appriseVersion "v0.4.2">
+<!ENTITY appriseVersion "v0.4.3">
 <!ENTITY releaseURL     "https://raw.githubusercontent.com/unraid/apprise-plugin/&releaseTag;">
 <!ENTITY appriseRepoURL "https://raw.githubusercontent.com/unraid/apprise-go/&appriseVersion;">
 <!ENTITY pluginURL      "https://github.com/unraid/apprise-plugin/releases/latest/download/apprise.plg">
 <!ENTITY appriseURL     "https://github.com/unraid/apprise-go/releases/download/&appriseVersion;/apprise-go-linux-amd64">
-<!ENTITY appriseMD5     "1225fee0bc7ae3595c3819ab76138bfe">
+<!ENTITY appriseMD5     "02be7f409c4aa344796667355bee08bf">
 <!ENTITY appriseLicenseURL "&appriseRepoURL;/LICENSE">
 <!ENTITY appriseLicenseMD5 "0f449376239887f3b4131db7e7c1f267">
 <!ENTITY appriseNoticeURL "&appriseRepoURL;/NOTICE.md">
