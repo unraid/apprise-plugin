@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/unraid/apprise-plugin/compare/v0.2.2...v0.2.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* cache every downloaded file on the flash device ([#50](https://github.com/unraid/apprise-plugin/issues/50)) ([92d705e](https://github.com/unraid/apprise-plugin/commit/92d705e8cba0c5fee892d6520783e31516518e28)), closes [#47](https://github.com/unraid/apprise-plugin/issues/47)
+
 ## [0.2.2](https://github.com/unraid/apprise-plugin/compare/v0.2.1...v0.2.2) (2026-12-21)
 
 
