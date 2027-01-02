@@ -3,9 +3,9 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name           "apprise">
 <!ENTITY author         "Lime Technology">
-<!ENTITY version        "2026.12.21.1758.30-0.2.2">
-<!ENTITY pluginVersion  "0.2.2">
-<!ENTITY releaseTag     "v0.2.2">
+<!ENTITY version        "2027.01.02.1424.32-0.2.3">
+<!ENTITY pluginVersion  "0.2.3">
+<!ENTITY releaseTag     "v0.2.3">
 <!ENTITY appriseVersion "v0.4.2">
 <!ENTITY releaseURL     "https://raw.githubusercontent.com/unraid/apprise-plugin/&releaseTag;">
 <!ENTITY appriseRepoURL "https://raw.githubusercontent.com/unraid/apprise-go/&appriseVersion;">
@@ -39,6 +39,11 @@
 <CHANGES>
 ##&name;
 ###&version; (&pluginVersion;)
+### Bug Fixes
+
+* cache every downloaded file on the flash device ([#50](https://github.com/unraid/apprise-plugin/issues/50)) ([92d705e](https://github.com/unraid/apprise-plugin/commit/92d705e8cba0c5fee892d6520783e31516518e28)), closes [#47](https://github.com/unraid/apprise-plugin/issues/47)
+
+###2026.12.21.1758.30-0.2.2 (0.2.2)
 ### Bug Fixes
 
 * update apprise-go to v0.4.2 ([#52](https://github.com/unraid/apprise-plugin/issues/52)) ([366e06f](https://github.com/unraid/apprise-plugin/commit/366e06f7d791e168ce10cfa36844fdd46f6f86b1))
